@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>AURION Interface</title>
+</head>
+<body>
+    <h1>🧠 AURION Chat</h1>
+    <form id="chatForm">
+        <input type="text" id="message" placeholder="Ketik pesan..." required>
+        <button type="submit">Kirim</button>
+    </form>
+    <pre id="output"></pre>
+
+    <script>
+        const form = document.getElementById("chatForm");
+        const output = document.getElementById("output");
+
+        form.onsubmit = async (e) => {
+            e.preventDefault();
+            const message = document.getElementById("message").value;
+            output.textContent += "🧍 Kamu: " + message + "\n";
+
+            const res = await fetch("/ask", {
+                method: "POST",
+                headers: {"Content-Type": "application/json"},
+                body: JSON.stringify({message})
+            });
+
+            const data = await res.json();
+            if (data.reply) {
+                output.textContent += "🤖 AURION: " + data.reply + "\n\n";
+            } else {
+                output.textContent += "⚠️ Error: " + data.error + "\n\n";
+            }
+
+            document.getElementById("message").value = "";
+        };
+    </script>
+</body>
+</html>
